@@ -1,0 +1,4 @@
+Family AI is a multilingual Telegram assistant for expense tracking, recurring reminders and personal lists. Built with n8n, Gemini, Node.js and SQLite.
+
+Suggested topics
+telegram-bot, n8n, gemini-api, nodejs, sqlite, docker-compose, expense-tracker, reminders, hinglish

@@ -1,0 +1,27 @@
+services:
+  assistant:
+    image: node:24-alpine
+    working_dir: /app
+    command: node server.mjs
+    env_file: .env
+    ports: ["127.0.0.1:8787:8787"]
+    volumes:
+      - ./server.mjs:/app/server.mjs:ro
+      - ./twilio.mjs:/app/twilio.mjs:ro
+      - ./telegram.mjs:/app/telegram.mjs:ro
+      - ./features.mjs:/app/features.mjs:ro
+      - family:/data
+    restart: unless-stopped
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:stable
+    ports:
+      - "127.0.0.1:5689:5678"
+    environment:
+      GENERIC_TIMEZONE: Asia/Kolkata
+      TZ: Asia/Kolkata
+    volumes:
+      - workflows:/home/node/.n8n
+    restart: unless-stopped
+volumes:
+  workflows:
+  family:

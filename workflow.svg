@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" width="1200" height="620" role="img" aria-labelledby="title desc">
+<title id="title">Family AI automation</title>
+<desc id="desc">n8n schedules inbox processing every ten seconds and reminder delivery every thirty seconds. Node.js handles Telegram, Gemini and SQLite.</desc>
+<defs>
+<pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#cfc9ba"/></pattern>
+<marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#00765b"/></marker>
+<g id="clock" stroke="#00765b" stroke-width="3" fill="none"><circle r="21"/><path d="M0 -13V0L10 6"/></g>
+</defs>
+<rect width="1200" height="620" rx="24" fill="#fff8ec"/>
+<rect width="1200" height="620" rx="24" fill="url(#dots)"/>
+<g font-family="Arial,sans-serif" fill="#0b2137">
+<text x="55" y="92" font-size="68" font-family="Georgia,serif" font-weight="bold">Family AI</text>
+<text x="1140" y="83" font-size="23" text-anchor="end">Telegram automation  /  Docker Compose</text>
+<path d="M56 126H1144" stroke="#0b2137"/>
+<g font-size="18" letter-spacing="2" font-weight="bold" fill="#00664f"><text x="56" y="175">01   n8n SCHEDULE</text><text x="396" y="175">02   HTTP REQUEST</text><text x="742" y="175">03   NODE.JS SERVICE</text></g>
+<g fill="#fff" stroke="#c4c8bf" stroke-width="2">
+<rect x="56" y="202" width="270" height="116" rx="16"/><rect x="56" y="360" width="270" height="116" rx="16"/>
+<rect x="396" y="202" width="276" height="116" rx="16"/><rect x="396" y="360" width="276" height="116" rx="16"/></g>
+<g stroke="#00765b" stroke-width="3" marker-end="url(#arrow)"><path d="M326 260H386"/><path d="M326 418H386"/><path d="M672 260H732"/><path d="M672 418H732"/></g>
+<use href="#clock" x="99" y="260"/><use href="#clock" x="99" y="418"/>
+<g font-weight="bold" font-size="24"><text x="135" y="269">Every 10 sec</text><text x="135" y="427">Every 30 sec</text></g>
+<g font-family="monospace" font-size="26" fill="#00664f"><text x="420" y="253">POST /inbox</text><text x="420" y="411">POST /due</text></g>
+<g font-size="20"><text x="420" y="285">Process messages</text><text x="420" y="443">Check schedules</text></g>
+<g fill="#0b2137"><rect x="742" y="202" width="402" height="116" rx="16"/><rect x="742" y="360" width="402" height="116" rx="16"/></g>
+<g fill="#fff" font-size="23" font-weight="bold"><text x="766" y="246">Read Telegram updates</text><text x="766" y="404">Send reminders and reports</text></g>
+<g fill="#b2f3d9" font-size="19"><text x="766" y="282">Check access, interpret and reply</text><text x="766" y="440">Calculate the next occurrence</text></g>
+<rect x="56" y="518" width="1088" height="65" rx="14" fill="#d2f1e1"/>
+<text x="600" y="559" text-anchor="middle" font-size="21" fill="#004e3c">Gemini interprets messages   •   SQLite stores records   •   Telegram delivers replies</text>
+</g></svg>

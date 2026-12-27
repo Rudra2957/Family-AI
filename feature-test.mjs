@@ -1,0 +1,27 @@
+import assert from 'node:assert/strict'
+import {features,next} from './features.mjs'
+import {DatabaseSync} from 'node:sqlite'
+Object.assign(process.env,{TEST_GHAR:'1',DB:':memory:'})
+const {answer}=await import('./server.mjs')
+const ask=(u,body,data)=>answer(u,{type:'text',text:{body}},()=>data)
+assert.match(await ask('a','remind',{items:[{label:'run',when:'2099-01-31 07:00',repeat:'monthly'}]}),/monthly/)
+await ask('a','yes')
+assert.match(await ask('a','list'),/monthly/)
+assert.match(await ask('b','/stop 1'),/No such/)
+assert.match(await ask('a','/stop 1'),/stopped/)
+assert.equal(next('2028-01-31 08:00','monthly',31,'2028-01-31 08:00'),'2028-02-29 08:00')
+assert.equal(next('2028-02-29 08:00','monthly',31,'2028-02-29 08:00'),'2028-03-31 08:00')
+assert.equal(next('2026-01-01 08:00','daily',1,'2026-01-05 09:00'),'2026-01-06 08:00')
+await ask('a','/buy Milk')
+assert.equal(await ask('b','/shopping'),'List empty.')
+assert.match(await ask('b','/done 1'),/No such/)
+assert.match(await ask('a','/shopping'),/Milk/)
+assert.equal(await ask('a','Question',{answer:'Great'}),'Great')
+const db=new DatabaseSync(':memory:')
+db.exec('CREATE TABLE items(u TEXT,dt TEXT,amount INTEGER)')
+const f=features(db,(s,...a)=>db.prepare(s).all(...a))
+await f.command('a','/weekly 18:00','2026-12-27 17:00')
+let count=0
+for(let i=0;i<2;i++)await f.deliver('2026-12-27 18:00',()=>count++,()=>true)
+assert.equal(count,1)
+console.log('PASS recurrence, isolation, chat, weekly delivery')
