@@ -37,6 +37,10 @@ The [n8n workflow](family-ai.json) has four nodes in two independent branches. E
 | /weekly 18:00 | Schedule a Sunday expense summary |
 | /forget | Clear the last four general chat exchanges |
 
+## Deploy on Render Free
+
+See the [cloud setup and migration guide](RENDER.md) for Telegram webhooks, encrypted Neon storage and the n8n workflow on GitHub Actions. The diagram above describes local polling. Cloud reminders are best effort.
+
 ## Run locally on macOS
 
 Use Docker Desktop, a dedicated Telegram bot from [BotFather](https://t.me/BotFather) with no active webhook, and a [Gemini API key](https://aistudio.google.com/apikey). Use a separate bot for each running instance.
@@ -51,6 +55,6 @@ Use Docker Desktop, a dedicated Telegram bot from [BotFather](https://t.me/BotFa
 
 With Node.js 24, run `node test.mjs`, `node telegram-test.mjs` and `node feature-test.mjs`. Tests use temporary in-memory databases and simulated providers.
 
-Schedules use IST. The host must stay awake and connected. Missed reminders can arrive late. The active Telegram setup uses polling. The legacy Twilio adapter is included as a module dependency and is inactive.
+Schedules use IST. For local use, the host must stay awake and connected. Missed reminders can arrive late. The active Telegram setup uses polling. The legacy Twilio adapter is included as a module dependency and is inactive.
 
 Telegram processes messages. Gemini receives AI requests and relevant conversation context. Weather queries use Open-Meteo and headlines come from BBC India. Local administrators can access the SQLite volume. Review AI drafts before confirming. Provider charges may apply.

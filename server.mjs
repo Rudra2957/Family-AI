@@ -4,7 +4,9 @@ import * as twilio from './twilio.mjs'
 import http from 'node:http'
 import {createHmac,timingSafeEqual} from 'node:crypto'
 import {DatabaseSync} from 'node:sqlite'
-const e=process.env, db=new DatabaseSync(e.DB||'/data/ghar.sqlite')
+const e=process.env
+export function engine(db,{webhook=false,deliver=tg.api}={}){
+
 const query=(sql,...a)=>db.prepare(sql).all(...a)
 db.exec(`CREATE TABLE IF NOT EXISTS inbox(id TEXT PRIMARY KEY,u TEXT,data TEXT,reply TEXT,done INTEGER DEFAULT 0);
 CREATE TABLE IF NOT EXISTS items(id INTEGER PRIMARY KEY,u TEXT,label TEXT,amount INTEGER,dt TEXT,sent INTEGER DEFAULT 0);
@@ -40,7 +42,7 @@ async function interpret(m,u){
  const out=await request('https://generativelanguage.googleapis.com/v1beta/models/'+e.MODEL+':generateContent',{contents:[{parts}],generationConfig:{responseMimeType:'application/json'}},false,true)
  return JSON.parse(out.candidates[0].content.parts[0].text)
 }
-export async function answer(u,m,parse=interpret){
+async function answer(u,m,parse=interpret){
  const cmd=m.text?.body?.trim().toLowerCase(), now=clock()
  if(m.type==='text'&&cmd?.startsWith('/'))return extra.command(u,m.text.body,now)
  if(cmd==='cancel'){query('DELETE FROM draft WHERE u=?',u);return 'Draft cleared.'}
@@ -108,12 +110,12 @@ export async function answer(u,m,parse=interpret){
 }
 async function send(to,body,template=false){
  if(!allowed(to))throw Error('removed')
- if(telegram)return tg.api('sendMessage',{chat_id:to.slice(3),text:body})
+ if(telegram)return deliver('sendMessage',{chat_id:to.slice(3),text:body})
  if(e.PROVIDER==='twilio')return twilio.reply(to,body,template)
  const payload=template?{type:'template',template:{name:e.REMINDER_TEMPLATE,language:{code:e.TEMPLATE_LANGUAGE},components:[{type:'body',parameters:[{type:'text',text:body.replace(/\s+/g,' ')}]}]}}:{type:'text',text:{body}}
  await request(base+e.PHONE_ID+'/messages',{messaging_product:'whatsapp',to,...payload})
 }
-export function ingest(event){
+function ingest(event){
  for(const entry of event.entry||[])for(const {value:v} of entry.changes||[]){
  if(!e.PHONE_ID||v?.metadata?.phone_number_id!==e.PHONE_ID)continue
  for(const m of v.messages||[])if(m.id&&allowed(m.from))query('INSERT OR IGNORE INTO inbox(id,u,data) VALUES(?,?,?)',m.id,m.from,JSON.stringify(m))
@@ -126,7 +128,7 @@ async function run(path){
  let processed=0,failed=0
  try{
  const due=path==='/due'
- if(telegram&&!due)await tg.poll(db)
+ if(telegram&&!webhook&&!due)await tg.poll(db)
  const scope=telegram?" AND u LIKE 'tg:%'":" AND u NOT LIKE 'tg:%'"
  const rows=due?query('SELECT * FROM items WHERE sent=0 AND amount=0 AND dt<=?'+scope+' ORDER BY dt LIMIT 10',clock()):query('SELECT * FROM inbox WHERE done=0'+scope+' ORDER BY rowid LIMIT 10')
  for(const row of rows){
@@ -153,7 +155,7 @@ async function run(path){
  return {processed,failed}
  }finally{busy.delete(path)}
 }
-export function server(internal){
+function server(internal){
  return http.createServer(async(req,res)=>{
  const end=(status,data='')=>{res.writeHead(status);res.end(data)}
  try{
@@ -193,4 +195,8 @@ export function server(internal){
  }catch{end(400)}
  })
 }
-if(!e.TEST_GHAR){server(true).listen(3000);server(false).listen(8787)}
+return {answer,server,ingest,run}
+}
+const local=process.env.FAMILY_CLOUD==='1'?{}:engine(new DatabaseSync(e.DB||'/data/ghar.sqlite'))
+export const {answer,server,ingest}=local
+if(!e.TEST_GHAR&&local.server){server(true).listen(3000);server(false).listen(8787)}

@@ -22,13 +22,17 @@ export function setup(db){
 export async function poll(db,call=api){
  const offset=db.prepare('SELECT pos FROM cursor_tg').get()?.pos||0
  const updates=await call('getUpdates',{offset,limit:30,timeout:0,allowed_updates:['message']})
+ accept(db,updates)
+}
+export function accept(db,updates,webhook=false){
  db.exec('BEGIN IMMEDIATE')
  try{
  for(const update of updates){
- db.prepare('INSERT OR REPLACE INTO cursor_tg VALUES(1,?)').run(update.update_id+1)
+ if(!webhook)db.prepare('INSERT OR REPLACE INTO cursor_tg VALUES(1,?)').run(update.update_id+1)
  const m=update.message
  if(m?.chat?.type!=='private'||!m.from?.id||m.from.id!==m.chat.id||m.from.is_bot)continue
  const u='tg:'+m.from.id
+ if(db.prepare('SELECT 1 FROM inbox WHERE id=?').get('tg:'+update.update_id))continue
  const code=m.text?.match(/^\/start ([a-f0-9]{32})$/)?.[1]
  if(code&&db.prepare('DELETE FROM invites WHERE code=? AND expires>?').run(code,Date.now()).changes)
  db.prepare('INSERT OR IGNORE INTO members VALUES(?)').run(u)

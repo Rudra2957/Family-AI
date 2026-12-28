@@ -1,0 +1,24 @@
+name: Family AI n8n delivery
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '13,43 * * * *'
+permissions:
+  contents: read
+concurrency:
+  group: family-ai-delivery
+  cancel-in-progress: false
+jobs:
+  deliver:
+    if: vars.FAMILY_AI_URL != '' && github.ref == 'refs/heads/main' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Run the n8n workflow
+        env:
+          PUBLIC_URL: ${{ vars.FAMILY_AI_URL }}
+          N8N_SECRET: ${{ secrets.N8N_SECRET }}
+        run: bash run-n8n.sh

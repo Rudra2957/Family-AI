@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: family-ai
+    runtime: node
+    region: singapore
+    plan: free
+    branch: main
+    buildCommand: npm ci --omit=dev --ignore-scripts
+    startCommand: npm start
+    healthCheckPath: /healthz
+    autoDeployTrigger: "off"
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: MODEL
+        value: gemini-3.5-flash-lite
+      - key: TELEGRAM_TOKEN
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: STATE_KEY
+        sync: false
+      - key: WEBHOOK_SECRET
+        sync: false
+      - key: N8N_SECRET
+        sync: false

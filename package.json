@@ -1,0 +1,14 @@
+{
+  "name": "family-ai",
+  "private": true,
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "start": "node cloud.mjs",
+    "test": "node test.mjs && node telegram-test.mjs && node feature-test.mjs"
+  },
+  "dependencies": {
+    "pg": "8.23.1"
+  }
+}

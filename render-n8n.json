@@ -1,0 +1,12 @@
+{
+  "id":"FamilyCloudJobs1",
+  "name":"Family AI scheduled delivery",
+  "active":false,
+  "nodes":[
+    {"id":"start","name":"Run on schedule","type":"n8n-nodes-base.manualTrigger","typeVersion":1,"position":[0,0],"parameters":{}},
+    {"id":"deliver","name":"Process due reminders and pending replies","type":"n8n-nodes-base.httpRequest","typeVersion":4.2,"position":[300,0],
+     "parameters":{"method":"POST","url":"={{ $env.PUBLIC_URL + '/jobs' }}","sendHeaders":true,"headerParameters":{"parameters":[{"name":"Authorization","value":"={{ 'Bearer ' + $env.N8N_SECRET }}"}]},"options":{"timeout":120000,"redirect":{"redirect":{"followRedirects":false}}}}}
+  ],
+  "connections":{"Run on schedule":{"main":[[{"node":"Process due reminders and pending replies","type":"main","index":0}]]}},
+  "settings":{"executionOrder":"v1"}
+}
