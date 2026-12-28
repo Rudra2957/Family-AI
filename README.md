@@ -2,7 +2,9 @@
 
 A Telegram assistant for families who switch between Hindi, English and Hinglish. Each paired account has its own expense ledger, reminders, notes and shopping list.
 
-![Family AI workflow diagram showing the inbox and reminder schedules](workflow.svg)
+[Cloud deployment](RENDER.md) · [n8n workflow](render-n8n.json) · [Delivery runs](https://github.com/Rudra2957/Family-AI/actions/workflows/delivery.yml)
+
+![Telegram webhooks and GitHub Actions reach Node.js on Render, with Gemini and encrypted Neon storage](workflow.svg)
 
 ## From a message to a ledger entry
 
@@ -22,9 +24,25 @@ Illustrative Telegram conversation
 
 Gemini extracts draft entries from text, voice notes and receipt images. Node.js validates the amounts and stores confirmed expenses as integer paise in SQLite. The monthly report uses a database sum. On an empty ledger, the example above gives a total of ₹200.
 
-## How the automation runs
+## How the cloud version works
 
-The [n8n workflow](family-ai.json) has four nodes in two independent branches. Every 10 seconds n8n calls the inbox endpoint. Every 30 seconds it checks for due reminders and scheduled summaries. The [Node.js service](server.mjs) handles Telegram polling, account separation, AI requests and storage. The diagram illustrates the architecture.
+**Messages.** Telegram sends updates to `POST /telegram` on [Render](render.yaml). The [web service](cloud.mjs) checks Telegram’s secret header and persists incoming updates before acknowledging them. The bot handles paired private chats and ignores duplicate update IDs.
+
+**Scheduled delivery.** [GitHub Actions](.github/workflows/delivery.yml) starts [n8n in Docker](run-n8n.sh) at minutes 13 and 43 of each hour. The [cloud workflow](render-n8n.json) calls the authenticated `POST /jobs` endpoint. Render checks for pending replies, reminders, daily briefings and Sunday expense summaries. Incoming chats also trigger a check. No personal computer needs to stay online.
+
+**Storage.** [The storage module](storage.mjs) keeps a compressed, AES-256-GCM encrypted SQLite snapshot in Neon Postgres. A row lock serializes updates. Each operation uses a temporary working copy on Render. This approach preserves the original SQLite schema and suits a small household. Keep a separate backup and a secure copy of the encryption key.
+
+## Pair a second Telegram account
+
+Run this once per person from an authorized admin machine with Node.js 24, dependencies installed and the private environment file outside the repository.
+
+```sh
+node --env-file="$PRIVATE/render.env" manage.mjs invite
+```
+
+Open the link in the intended Telegram account and tap **Start**. The invitation works once and expires after 30 minutes. Anyone with the unused link can redeem it. Account separation follows the Telegram account ID, so two devices signed in to one account share the same records. Different accounts have separate records.
+
+## Try it in Telegram
 
 | Try in Telegram | Result |
 | --- | --- |
@@ -39,11 +57,11 @@ The [n8n workflow](family-ai.json) has four nodes in two independent branches. E
 
 ## Deploy on Render Free
 
-See the [cloud setup and migration guide](RENDER.md) for Telegram webhooks, encrypted Neon storage and the n8n workflow on GitHub Actions. The diagram above describes local polling. Cloud reminders are best effort.
+See the [cloud setup and migration guide](RENDER.md) for Telegram webhooks, encrypted Neon storage and the n8n workflow on GitHub Actions. Free services can sleep or delay scheduled runs. Use a separate alarm for time-critical tasks.
 
 ## Run locally on macOS
 
-Use Docker Desktop, a dedicated Telegram bot from [BotFather](https://t.me/BotFather) with no active webhook, and a [Gemini API key](https://aistudio.google.com/apikey). Use a separate bot for each running instance.
+The [local diagram](local-workflow.svg) shows the [polling workflow](family-ai.json). Use Docker Desktop, a dedicated Telegram bot from [BotFather](https://t.me/BotFather) with no active webhook, and a [Gemini API key](https://aistudio.google.com/apikey). Use a separate bot for each running instance.
 
 1. Copy `.env.example` to `.env`. Set TELEGRAM_TOKEN and GEMINI_API_KEY locally. Keep the file private.
 2. Run `docker compose up -d`. The default local ports are 5689 and 8787. Stop any conflicting instance first.
@@ -53,8 +71,8 @@ Use Docker Desktop, a dedicated Telegram bot from [BotFather](https://t.me/BotFa
 
 ## Tests and limitations
 
-With Node.js 24, run `node test.mjs`, `node telegram-test.mjs` and `node feature-test.mjs`. Tests use temporary in-memory databases and simulated providers.
+With Node.js 24, run `npm test` and `node delivery-test.mjs`. The delivery test simulates all three types of scheduled messages and checks that repeated runs do not resend them. Tests use temporary in-memory databases and simulated providers.
 
-Schedules use IST. For local use, the host must stay awake and connected. Missed reminders can arrive late. The active Telegram setup uses polling. The legacy Twilio adapter is included as a module dependency and is inactive.
+Schedules use IST. For local use, the host must stay awake and connected. Missed reminders can arrive late. Only the local setup uses polling. The legacy Twilio adapter is included as a module dependency and is inactive.
 
 Telegram processes messages. Gemini receives AI requests and relevant conversation context. Weather queries use Open-Meteo and headlines come from BBC India. Local administrators can access the SQLite volume. Review AI drafts before confirming. Provider charges may apply.
