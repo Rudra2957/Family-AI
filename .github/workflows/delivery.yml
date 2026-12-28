@@ -1,6 +1,9 @@
 name: Family AI n8n delivery
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/delivery.yml, run-n8n.sh, render-n8n.json]
   schedule:
     - cron: '13,43 * * * *'
 permissions:
@@ -10,15 +13,23 @@ concurrency:
   cancel-in-progress: false
 jobs:
   deliver:
-    if: vars.FAMILY_AI_URL != '' && github.ref == 'refs/heads/main' && github.event.repository.private == false
+    if: github.ref == 'refs/heads/main' && github.event.repository.private == false
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Run the n8n workflow
+      - name: Verify reminder, weekly and morning scheduling with synthetic data
+        if: github.event_name != 'schedule'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Test delivery without using real accounts
+        if: github.event_name != 'schedule'
+        run: node delivery-test.mjs
+      - name: Validate configuration and run n8n
         env:
-          PUBLIC_URL: ${{ vars.FAMILY_AI_URL }}
+          PUBLIC_URL: ${{ vars.FAMILY_AI_URL || 'https://family-ai-4aek.onrender.com' }}
           N8N_SECRET: ${{ secrets.N8N_SECRET }}
         run: bash run-n8n.sh

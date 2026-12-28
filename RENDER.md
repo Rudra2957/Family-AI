@@ -50,9 +50,9 @@ If cutover stops before registration, fix the error and retry. If registration i
 
 ## 4. Enable cloud n8n delivery
 
-On the public GitHub repository open Settings → Secrets and variables → Actions. Create a repository secret N8N_SECRET matching Render. Create a repository variable FAMILY_AI_URL equal to the HTTPS origin without a trailing slash. Only these two settings belong in Actions. Keep workflow changes restricted to trusted maintainers.
+On the public GitHub repository open Settings → Secrets and variables → Actions. Create a repository secret N8N_SECRET matching Render. FAMILY_AI_URL is optional for the original deployment. It defaults to https://family-ai-4aek.onrender.com. For your own deployment change the trusted hostname in run-n8n.sh and the workflow fallback before use. Only these two settings belong in Actions. Keep workflow changes restricted to trusted maintainers.
 
-Enable Actions, then select Family AI n8n delivery → Run workflow on main. A standard public Linux runner imports render-n8n.json and executes it inside a temporary n8n container. The HTTP node posts to /jobs with bearer authentication. No database, Telegram or Gemini keys are needed on GitHub. The original family-ai.json remains for local Docker polling only. Scheduled runs are disabled until the URL is configured and are skipped for private repositories.
+Enable Actions, then select Family AI n8n delivery → Run workflow on main. A standard public Linux runner imports render-n8n.json and executes it inside a temporary n8n container. The HTTP node posts to /jobs with bearer authentication. No database, Telegram or Gemini keys are needed on GitHub. The original family-ai.json remains for local Docker polling only. Delivery runs on main in public repositories only. Missing credentials fail explicitly. Changes to the workflow or its runner also trigger a verification run.
 
 ## Operational limits
 
